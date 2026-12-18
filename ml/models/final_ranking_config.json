@@ -1,0 +1,42 @@
+{
+  "alpha": 1.0,
+  "epochs": 8,
+  "use_features": true,
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "models": [
+    "ncf_final_seed42.keras",
+    "ncf_final_seed43.keras",
+    "ncf_final_seed44.keras",
+    "ncf_final_seed45.keras",
+    "ncf_final_seed46.keras"
+  ],
+  "feature_columns": [
+    "year_norm",
+    "year_missing",
+    "Action",
+    "Adventure",
+    "Animation",
+    "Children",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Fantasy",
+    "Film-Noir",
+    "Horror",
+    "IMAX",
+    "Musical",
+    "Mystery",
+    "Romance",
+    "Sci-Fi",
+    "Thriller",
+    "War",
+    "Western"
+  ]
+}
