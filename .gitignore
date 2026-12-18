@@ -29,3 +29,9 @@ mlartifacts/
 # Système
 .DS_Store
 Thumbs.db
+
+.venv/
+.cache/
+mlflow.db
+mlruns/
+ml/models/ncf_d*.keras
