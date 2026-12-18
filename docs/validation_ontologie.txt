@@ -1,0 +1,26 @@
+﻿Fichier : D:\MovieRec\ontology\movierec.owl
+Ensembles flous : t1=0.1111, t2=0.2551, seuil minimal = 3 films
+
+[OK] Nombre de films (9742 vs 9742 dans le CSV)
+[OK] Mêmes identifiants de films 
+[OK] Relations film-genre (22050 vs 22050)
+[OK] Genres identiques film par film (0 différences)
+[OK] Nombre de genres 
+[OK] Années (9729 films avec année, 13 sans)
+      Films sans genre : 34
+[OK] Indices des films (mappings.json) (0 différences)
+[OK] Tous les utilisateurs des mappings sont présents (610 vs 610)
+[OK] Indices des utilisateurs (mappings.json) (0 différences)
+[OK] Préférences de genre (7385 vs 7385)
+[OK] Chaque préférence a utilisateur, genre, score, degré 
+[OK] Couples (utilisateur, genre) attendus (0 différences)
+[OK] Seuil minimal de films respecté (>= 3 films)
+[OK] Scores identiques au profil (0 différences)
+[OK] Nombres de films identiques au profil (0 différences)
+[OK] Degrés flous : somme égale à 1 (0 anomalies)
+[OK] Degrés flous identiques au recalcul depuis le score (0 anomalies)
+[OK] Degré dominant cohérent avec les degrés flous (0 anomalies)
+[OK] prefereGenre = préférences de degré « élevé » (2462 relations)
+[OK] Aucune évaluation individuelle ajoutée (hors exemple) 
+
+RÉSULTAT : TOUT EST CONFORME
