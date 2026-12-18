@@ -1,0 +1,12 @@
+# Dépendances utilisées par les notebooks 01 et 02 et par les tests.
+# Java (JDK 17 ou 21, testé avec 21) est également nécessaire pour PySpark.
+pyspark==4.3.0
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+joblib
+jupyter
+ipykernel
+pytest

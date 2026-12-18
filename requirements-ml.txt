@@ -1,0 +1,9 @@
+# Dépendances des étapes suivantes (modèle, ontologie, application, MLOps).
+# A installer le moment venu. Vérifiez la compatibilité de TensorFlow avec votre version
+# de Python et de NumPy avant l'installation (python -c "import tensorflow").
+-r requirements.txt
+tensorflow
+mlflow
+rdflib
+owlready2
+streamlit
