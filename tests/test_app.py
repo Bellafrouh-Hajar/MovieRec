@@ -1,0 +1,45 @@
+"""Test de bout en bout : l'application se lance et les pages répondent (nécessite les données)."""
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+pytestmark = pytest.mark.skipif(not (ROOT / "data" / "processed" / "movies_clean.csv").exists(),
+                                reason="données absentes")
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    monkeypatch.delenv("TMDB_API_KEY", raising=False)
+
+
+def make_app():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    return AppTest.from_file(str(ROOT / "app" / "main.py"), default_timeout=90)
+
+
+def test_home_page_runs():
+    at = make_app().run()
+    assert not at.exception
+    assert any("--to:9742" in m.value for m in at.markdown)       # compteur animé : 9 742 films
+    assert len(at.button) >= 24                       # 4 rayons de 6 films, un bouton chacun
+
+
+def test_catalogue_search_filters_results():
+    pytest.importorskip("streamlit")
+    from streamlit.testing.v1 import AppTest
+    script = (f"import sys; sys.path.insert(0, {str(ROOT)!r})\n"
+              "from app.ui import inject_theme\nfrom app.views import catalogue\n"
+              "inject_theme(); catalogue.render()")
+    at = AppTest.from_string(script, default_timeout=90).run()
+    assert not at.exception
+    at.text_input(key="c_text").set_value("matrix").run()
+    assert not at.exception
+    assert 4 <= len(at.button) <= 30
+    at.text_input(key="c_text").set_value("zzzzqqq").run()
+    assert not at.exception and any("Aucun film" in i.value for i in at.info)

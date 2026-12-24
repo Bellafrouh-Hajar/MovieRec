@@ -35,3 +35,6 @@ Thumbs.db
 mlflow.db
 mlruns/
 ml/models/ncf_d*.keras
+
+.streamlit/secrets.toml
+data/processed/tmdb_cache.json
