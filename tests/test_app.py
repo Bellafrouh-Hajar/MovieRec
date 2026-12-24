@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from app.profiles import ProfileStore
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -43,3 +44,24 @@ def test_catalogue_search_filters_results():
     assert 4 <= len(at.button) <= 30
     at.text_input(key="c_text").set_value("zzzzqqq").run()
     assert not at.exception and any("Aucun film" in i.value for i in at.info)
+
+
+def test_profile_page_creates_a_profile(tmp_path):
+    from streamlit.testing.v1 import AppTest
+    """La page « Mon profil » s'affiche et permet de créer un profil enregistré dans un fichier."""
+    store_file = tmp_path / "profiles.json"
+    src = f'''
+import sys; sys.path.insert(0, r"{ROOT}")
+import app.ui as ui, app.profiles as P
+ui.default_path = lambda root: P.Path(r"{store_file}")
+from app.ui import inject_theme
+from app.views import profile
+inject_theme(); profile.render()
+'''
+    at = AppTest.from_string(src, default_timeout=120).run()
+    assert not at.exception
+    at.text_input[0].set_value("Hiba")
+    at.button[0].click()
+    at.run()
+    assert not at.exception
+    assert [n for _, n in ProfileStore(store_file).list_profiles()] == ["Hiba"]

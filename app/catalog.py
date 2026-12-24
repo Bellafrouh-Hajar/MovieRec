@@ -171,3 +171,21 @@ def shelf(catalog, kind, k=12, genre=None):
         sub = df[df["genres"].apply(lambda g: genre in g) & (df["n_ratings"] >= 30)]
         return sub.sort_values(["mean_rating", "n_ratings"], ascending=False).head(k)
     raise ValueError(kind)
+
+
+def starter_films(catalog, k=12, min_ratings=100, max_per_genre=2, exclude=()):
+    """
+    Films connus et variés pour le questionnaire de démarrage : les plus populaires, en limitant
+    le nombre de films par genre pour couvrir des goûts différents.
+    """
+    pool = catalog[(catalog["n_ratings"] >= min_ratings) & ~catalog["movieId"].isin(set(exclude))]
+    pool = pool.sort_values("n_ratings", ascending=False)
+    used, chosen = {}, []
+    for idx, genres in pool["genres"].items():
+        if all(used.get(g, 0) < max_per_genre for g in genres):
+            chosen.append(idx)
+            for g in genres:
+                used[g] = used.get(g, 0) + 1
+        if len(chosen) == k:
+            break
+    return pool.loc[chosen]

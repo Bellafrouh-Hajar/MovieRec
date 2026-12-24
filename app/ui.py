@@ -12,6 +12,7 @@ import streamlit as st  # noqa: E402
 import streamlit.components.v1 as components  # noqa: E402
 
 from app import posters  # noqa: E402
+from app.profiles import ProfileStore, default_path  # noqa: E402
 from app.catalog import (load_catalog, load_links, load_ratings,  # noqa: E402
                          rating_distribution, similar_films, with_links)
 from app.theme import JS, build_css  # noqa: E402
@@ -37,11 +38,43 @@ def inject_theme():
     _inject_js()
 
 
+@st.cache_resource(show_spinner="Chargement de l'ontologie…")
+def get_kb():
+    """Base de connaissances lue dans l'ontologie (None si le fichier est absent)."""
+    path = ROOT / "ontology" / "movierec.owl"
+    if not path.exists():
+        return None
+    from ml.knowledge import KnowledgeBase
+    return KnowledgeBase.from_ontology(path)
+
+
+def get_store():
+    return ProfileStore(default_path(ROOT))
+
+
+def active_profile():
+    """('mine', id_profil) | ('ml', indice_utilisateur) | None."""
+    return st.session_state.get("profile_ref")
+
+
+def profile_label():
+    ref = active_profile()
+    if not ref:
+        return None
+    if ref[0] == "mine":
+        store = get_store()
+        return store.get(ref[1])["name"] if store.exists(ref[1]) else None
+    kb = get_kb()
+    return f"Utilisateur MovieLens {int(kb.user_ids[ref[1]])}" if kb is not None else None
+
+
 def topbar():
     """Logo à gauche, interrupteur clair / sombre à droite."""
     left, right = st.columns([5, 1], vertical_alignment="center")
+    label = profile_label()
+    pill = f'<div><span class="mr-pill">Profil : {escape(label)}</span></div>' if label else ""
     left.markdown('<div class="mr-brand">MOVIEREC</div>'
-                  '<div class="mr-brand-sub">Recommandation de films hybride et explicable</div>', unsafe_allow_html=True)
+                  f'<div class="mr-brand-sub">Recommandation de films hybride et explicable</div>{pill}', unsafe_allow_html=True)
     with right:
         def flip():
             st.session_state["mode"] = "light" if st.session_state.get("light_switch") else "dark"
@@ -192,6 +225,12 @@ def film_dialog(movie_idx):
             links.append(f"[TMDb](https://www.themoviedb.org/movie/{int(row['tmdbId'])})")
         if links:
             st.markdown(" · ".join(links))
+    ref = active_profile()
+    if ref and ref[0] == "mine" and get_store().exists(ref[1]):
+        st.markdown(f"**Ma note** ({escape(profile_label())})")
+        star_widget(ref[1], int(row["movieId"]), f"dlg_star_{ref[1]}_{int(row['movieId'])}")
+    elif not ref:
+        st.caption("Créez un profil dans l'onglet « Mon profil » pour noter ce film.")
     if row["n_ratings"] > 0:
         st.caption("Répartition des notes des utilisateurs")
         st.markdown(rating_bars(rating_distribution(ratings, int(row["movieId"]))), unsafe_allow_html=True)
@@ -202,3 +241,45 @@ def film_dialog(movie_idx):
         for col, (i, r) in zip(st.columns(6), enumerate(sim.to_dict("records"))):
             with col:
                 st.markdown(card_html(r, sdet, i), unsafe_allow_html=True)
+
+
+# ------------------------------------------------------------------ profil : notes et genres
+def star_widget(pid, movie_id, key):
+    """Cinq étoiles cliquables ; la note est enregistrée tout de suite dans le profil."""
+    import inspect
+    store = get_store()
+    current = store.ratings(pid).get(int(movie_id))
+
+    def save():
+        value = st.session_state.get(key)
+        if value is None:
+            store.unrate(pid, movie_id)
+        else:
+            store.rate(pid, movie_id, value + 1)
+
+    kwargs = {}
+    if current and "default" in inspect.signature(st.feedback).parameters:
+        kwargs["default"] = max(0, min(4, int(round(current)) - 1))
+    st.feedback("stars", key=key, on_change=save, **kwargs)
+
+
+LEVELS = ("faible", "moyen", "élevé")
+
+
+def genre_bars(genres, score, mu, limit=10):
+    """Barres animées des genres préférés ; la couleur et le libellé donnent le niveau flou dominant."""
+    import numpy as np
+    order = [i for i in np.argsort(-np.nan_to_num(score, nan=-1)) if np.isfinite(score[i])][:limit]
+    if not order:
+        return ""
+    top = max(score[order[0]], 1e-9)
+    rows = []
+    for rank, i in enumerate(order):
+        level = int(np.argmax(mu[i]))                       # égalité : niveau le plus bas
+        css = ("faible", "moyen", "eleve")[level]
+        parts = [j for j in range(3) if mu[i][j] > 0.005]
+        degrees = "<br>" + " · ".join(f"{LEVELS[j]} {mu[i][j] * 100:.0f} %" for j in parts) if len(parts) > 1 else ""
+        rows.append(f'<div class="mr-grow" style="--i:{rank}"><div class="mr-gname">{escape(genres[i])}</div>'
+                    f'<div class="mr-gtrack"><div class="mr-gfill {css}" style="--w:{score[i] / top * 100:.0f}%;--i:{rank}"></div></div>'
+                    f'<div class="mr-glevel"><b>{LEVELS[level]}</b>{degrees}</div></div>')
+    return f'<div class="mr-gbars">{"".join(rows)}</div>'
