@@ -3,7 +3,7 @@ import streamlit as st
 
 from app.catalog import all_genres, starter_films
 from app.profiles import MIN_RATINGS_FOR_RECO, min_films_for, summary
-from app.ui import (card_html, genre_bars, get_details, get_kb, get_store, load_app_data, section,
+from app.ui import (genre_bars, get_details, get_kb, get_store, load_app_data, movie_card, page_hero, section,
                     star_widget, stats_html, topbar)
 
 
@@ -98,10 +98,11 @@ def _rating_grid(store, catalog, pid, ratings, prefix, columns=6, per_page=12):
     details = get_details(films)
     records = films.to_dict("records")
     for start in range(0, len(records), columns):
-        for col, (k, row) in zip(st.columns(columns), enumerate(records[start:start + columns])):
+        for col, (k, row) in zip(st.columns(columns, gap="medium"), enumerate(records[start:start + columns])):
             with col:
-                st.markdown(card_html(row, details, start + k), unsafe_allow_html=True)
-                star_widget(pid, int(row["movieId"]), f"{prefix}_star_{pid}_{int(row['movieId'])}")
+                st.markdown(movie_card(row, details, start + k, rank=False), unsafe_allow_html=True)
+                with st.container(key=f"rc_{prefix}_{pid}_{start + k}"):
+                    star_widget(pid, int(row["movieId"]), f"{prefix}_star_{pid}_{int(row['movieId'])}")
 
     def next_page():
         state["seen"] = state["seen"] + state["current"]
@@ -171,10 +172,13 @@ def render():
     store = get_store()
     if not st.session_state.get("profile_ref") and store.list_profiles():
         _select(("mine", store.list_profiles()[0][0]))
-    topbar()
-    section("Mon profil")
-    mode = st.segmented_control("Source du profil", ["Mes profils", "Utilisateur MovieLens"], default="Mes profils",
-                                label_visibility="collapsed", key="profile_mode")
+    topbar("profil")
+    page_hero("Profil et préférences", "Mon", "profil",
+              "Créez votre profil, notez des films et découvrez vos préférences de genre, calculées avec des ensembles flous "
+              "(faible, moyen, élevé). Vous pouvez aussi explorer le profil d'un utilisateur MovieLens.")
+    with st.container(key="filters_profile"):
+        mode = st.segmented_control("Source du profil", ["Mes profils", "Utilisateur MovieLens"], default="Mes profils",
+                                    label_visibility="collapsed", key="profile_mode")
     if mode == "Utilisateur MovieLens":
         _movielens_user(catalog, ratings)
     else:

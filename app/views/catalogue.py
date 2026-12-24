@@ -2,13 +2,13 @@
 import streamlit as st
 
 from app.catalog import SORT_OPTIONS, all_genres, paginate, search
-from app.ui import film_grid, load_app_data, topbar
+from app.ui import film_grid, load_app_data, page_hero, topbar
 
 PAGE_SIZE = 24
 
 
 def render():
-    topbar()
+    topbar("catalogue")
     catalog, _ = load_app_data()
     years = catalog["year"].dropna()
     full = (int(years.min()), int(years.max()))
@@ -24,19 +24,23 @@ def render():
         for k, v in defaults.items():
             st.session_state[k] = v
 
-    st.text_input("Rechercher un film", placeholder="Rechercher un titre : matrix, amélie, toy story…",
-                  key="c_text", on_change=first_page, label_visibility="collapsed")
-    a, b = st.columns([3, 1])
-    genres = a.multiselect("Genres", all_genres(catalog), key="c_genres", placeholder="Tous les genres",
-                           on_change=first_page, label_visibility="collapsed")
-    sort = b.selectbox("Trier par", list(SORT_OPTIONS), key="c_sort", on_change=first_page, label_visibility="collapsed")
-    with st.expander("Filtres avancés"):
-        match_all = st.toggle("Le film doit avoir tous les genres choisis", key="c_all", disabled=len(genres) < 2,
-                                on_change=first_page)
-        year_range = st.slider("Année de sortie", full[0], full[1], key="c_years", on_change=first_page)
-        min_ratings = st.number_input("Nombre minimal de notes", 0, int(catalog["n_ratings"].max()), step=5,
-                                      key="c_min", on_change=first_page)
-        st.button("Réinitialiser les filtres", on_click=reset)
+    page_hero("Le catalogue", "Explorer", f"{len(catalog):,} films".replace(",", " "),
+              "Recherchez par titre, filtrez par genre, année ou popularité, puis ouvrez la fiche d'un film.",
+              [(len(all_genres(catalog)), "genres"), (f"{full[0]} à {full[1]}", "années")])
+    with st.container(key="filters_cat"):
+        st.text_input("Rechercher un film", placeholder="Rechercher un titre : matrix, amélie, toy story…",
+                      key="c_text", on_change=first_page, label_visibility="collapsed")
+        a, b = st.columns([3, 1])
+        genres = a.multiselect("Genres", all_genres(catalog), key="c_genres", placeholder="Tous les genres",
+                               on_change=first_page, label_visibility="collapsed")
+        sort = b.selectbox("Trier par", list(SORT_OPTIONS), key="c_sort", on_change=first_page, label_visibility="collapsed")
+        with st.expander("Filtres avancés"):
+            match_all = st.toggle("Le film doit avoir tous les genres choisis", key="c_all", disabled=len(genres) < 2,
+                                  on_change=first_page)
+            year_range = st.slider("Année de sortie", full[0], full[1], key="c_years", on_change=first_page)
+            min_ratings = st.number_input("Nombre minimal de notes", 0, int(catalog["n_ratings"].max()), step=5,
+                                          key="c_min", on_change=first_page)
+            st.button("Réinitialiser les filtres", on_click=reset)
 
     result = search(catalog, st.session_state["c_text"], genres, match_all,
                     year_range if year_range != full else None, min_ratings, sort)
