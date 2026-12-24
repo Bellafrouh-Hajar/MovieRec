@@ -65,3 +65,16 @@ inject_theme(); profile.render()
     at.run()
     assert not at.exception
     assert [n for _, n in ProfileStore(store_file).list_profiles()] == ["Hiba"]
+
+
+def test_reco_page_asks_for_a_profile():
+    from streamlit.testing.v1 import AppTest
+    src = f'''
+import sys; sys.path.insert(0, r"{ROOT}")
+from app.ui import inject_theme
+from app.views import reco
+inject_theme(); reco.render()
+'''
+    at = AppTest.from_string(src, default_timeout=120).run()
+    assert not at.exception
+    assert any("profil" in i.value.lower() for i in at.info)
