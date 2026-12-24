@@ -9,7 +9,7 @@ from app.ui import film_grid, hero_carousel, load_app_data, marquee, section, st
 
 
 def render():
-    topbar()
+    topbar("accueil")
     catalog, ratings = load_app_data()
     if not posters.get_api_key():
         st.info("Affiches générées automatiquement. Pour afficher les vraies affiches et les résumés, "
@@ -24,9 +24,9 @@ def render():
     marquee(list(shelf(catalog, "populaires", 40)["display_title"]))
 
     section("Les plus populaires")
-    film_grid(shelf(catalog, "populaires", 6), "pop")
+    film_grid(shelf(catalog, "populaires", 6), "pop", rank=True)
     section("Les mieux notés")
-    film_grid(shelf(catalog, "mieux_notes", 6), "top")
+    film_grid(shelf(catalog, "mieux_notes", 6), "top", rank=True)
     section("Grands classiques")
     film_grid(shelf(catalog, "classiques", 6), "classic")
 

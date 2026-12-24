@@ -1,0 +1,11 @@
+mesure,valeur
+recommandations_analysees,6100.0
+avec_au_moins_une_raison,1.0
+raisons_par_recommandation,2.995
+regle_genre_favori,0.8875
+regle_coappreciation,0.4298
+regle_films_similaires,0.8503
+regle_genre_modere,0.1833
+regle_decouverte,0.0208
+regle_modele_dl,0.562
+regle_populaire,0.0616

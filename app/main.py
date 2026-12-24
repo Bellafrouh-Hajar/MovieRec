@@ -23,8 +23,11 @@ if not (ROOT / "data" / "processed" / "movies_clean.csv").exists():
              "Exécutez d'abord les notebooks 01 à 03 (voir le README).")
     st.stop()
 
+import app.ui as ui  # noqa: E402
+
 pages = [st.Page(home.render, title="Accueil", url_path="accueil", default=True),
          st.Page(catalogue.render, title="Catalogue", url_path="catalogue"),
          st.Page(profile.render, title="Mon profil", url_path="profil"),
          st.Page(reco.render, title="Recommandations", url_path="recommandations")]
-st.navigation(pages, position="top").run()
+ui.PAGES = pages                                  # la barre de navigation (ui.topbar) s'en sert
+st.navigation(pages, position="hidden").run()

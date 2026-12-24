@@ -78,3 +78,21 @@ inject_theme(); reco.render()
     at = AppTest.from_string(src, default_timeout=120).run()
     assert not at.exception
     assert any("profil" in i.value.lower() for i in at.info)
+
+
+def test_reco_page_shows_explanations_for_a_movielens_user():
+    from streamlit.testing.v1 import AppTest
+    if not (ROOT / "ontology" / "movierec.owl").exists():
+        pytest.skip("ontologie absente")
+    src = f'''
+import sys; sys.path.insert(0, r"{ROOT}")
+import streamlit as st
+from app.ui import inject_theme
+from app.views import reco
+st.session_state["profile_ref"] = ("ml", 0)
+inject_theme(); reco.render()
+'''
+    at = AppTest.from_string(src, default_timeout=180).run()
+    assert not at.exception
+    assert len(at.button) >= 10                                  # un bouton « Voir la fiche » par film
+    assert any("rc-reason" in m.value for m in at.markdown)      # les raisons sont présentes dans les fenêtres « Pourquoi ? »
