@@ -48,6 +48,27 @@ def get_kb():
     return KnowledgeBase.from_ontology(path)
 
 
+@st.cache_resource(show_spinner="Préparation du moteur de recommandation…")
+def get_engines():
+    """Moteurs de recommandation : démarrage à froid (toujours) et hybride MovieLens (si dl_scores.npy existe)."""
+    import json
+    import numpy as np
+    from app.recommend import ColdStartRecommender, MovieLensRecommender, dl_path
+    kb = get_kb()
+    if kb is None:
+        return None
+    catalog, ratings = load_app_data()
+    engines = {"kb": kb, "cold": ColdStartRecommender(kb, catalog, ratings), "ml": None, "alpha": None}
+    path = dl_path(ROOT)
+    cand_path = path.with_name("dl_scores_cand.npy")
+    if path.exists() and cand_path.exists():
+        config = json.loads((ROOT / "ml" / "models" / "hybrid_config.json").read_text(encoding="utf-8"))
+        engines["alpha"] = config["alpha_hybride"]
+        engines["ml"] = MovieLensRecommender(kb, np.load(path), np.load(cand_path), alpha=config["alpha_hybride"],
+                                             variant=config["variante_semantique"], mode=config["mise_a_echelle"])
+    return engines
+
+
 def get_store():
     return ProfileStore(default_path(ROOT))
 
@@ -134,14 +155,18 @@ def card_html(row, details, i=0):
             f'<div class="mr-meta">{year} · {escape(genres)}</div></div></div>')
 
 
-def film_grid(df, prefix, columns=6):
-    """Grille d'affiches animée ; chaque carte a un bouton qui ouvre la fiche du film."""
+def film_grid(df, prefix, columns=6, note=None):
+    """Grille d'affiches animée ; chaque carte a un bouton qui ouvre la fiche du film.
+    `note` : nom d'une colonne dont la valeur est affichée sous l'affiche (ex. le score)."""
     details = get_details(df)
     records = df.to_dict("records")
     for start in range(0, len(records), columns):
         for k, (col, row) in enumerate(zip(st.columns(columns), records[start:start + columns])):
             with col:
                 st.markdown(card_html(row, details, start + k), unsafe_allow_html=True)
+                if note:
+                    st.markdown(f'<div class="mr-muted" style="text-align:center">{escape(str(row[note]))}</div>',
+                                unsafe_allow_html=True)
                 if st.button("Voir la fiche", key=f"{prefix}_{row['movie_idx']}"):
                     film_dialog(int(row["movie_idx"]))
 

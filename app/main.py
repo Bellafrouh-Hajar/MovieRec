@@ -14,7 +14,7 @@ import streamlit as st  # noqa: E402
 st.set_page_config(page_title="MovieRec", layout="wide", initial_sidebar_state="collapsed")
 
 from app.ui import inject_theme  # noqa: E402
-from app.views import catalogue, home, profile  # noqa: E402
+from app.views import catalogue, home, profile, reco  # noqa: E402
 
 inject_theme()
 
@@ -25,5 +25,6 @@ if not (ROOT / "data" / "processed" / "movies_clean.csv").exists():
 
 pages = [st.Page(home.render, title="Accueil", url_path="accueil", default=True),
          st.Page(catalogue.render, title="Catalogue", url_path="catalogue"),
-         st.Page(profile.render, title="Mon profil", url_path="profil")]
+         st.Page(profile.render, title="Mon profil", url_path="profil"),
+         st.Page(reco.render, title="Recommandations", url_path="recommandations")]
 st.navigation(pages, position="top").run()
