@@ -1,0 +1,7 @@
+,precision,recall,f1,ndcg
+Popularité (train),0.0252,0.0462,0.0251,0.043
+Réseau seul (train),0.0342,0.0696,0.0365,0.057
+Hybride (train),0.0358,0.0734,0.0374,0.0602
+Popularité (train+val),0.0268,0.0473,0.026,0.0466
+Réseau seul (train+val),0.0417,0.0765,0.0417,0.0698
+Hybride (train+val),0.0445,0.0814,0.0444,0.0714
