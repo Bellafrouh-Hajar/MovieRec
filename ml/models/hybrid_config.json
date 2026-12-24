@@ -1,0 +1,20 @@
+{
+  "mise_a_echelle": "zscore",
+  "variante_semantique": "appreciation",
+  "alpha_hybride": 0.9,
+  "alpha_max_ndcg_validation": 0.95,
+  "ndcg_validation_hybride": 0.0747,
+  "ndcg_validation_reseau": 0.0737,
+  "graines": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "epochs": 8,
+  "seuil_regle": 0.5,
+  "max_raisons": 3,
+  "preferences_ontologie": "train seul",
+  "mode_rapide": false
+}
