@@ -174,6 +174,28 @@ div[data-testid="stAlert"],[data-testid="stAlertContainer"]{{background:var(--gl
 .mr-axis span{{flex:1;text-align:center;color:var(--muted)!important;font-size:.72rem}}
 @keyframes barup{{from{{transform:scaleY(0)}}to{{transform:scaleY(1)}}}}
 
+/* ---------- profil : barres de genres floues ---------- */
+.mr-gbars{{display:grid;gap:.7rem;margin:.6rem 0 1rem}}
+.mr-grow{{display:grid;grid-template-columns:130px 1fr 230px;align-items:center;gap:1rem;
+  animation:fadeup .6s calc(var(--i)*60ms) both cubic-bezier(.2,.8,.2,1)}}
+.mr-gname{{font-weight:700}}
+.mr-gtrack{{height:16px;border-radius:999px;background:var(--surface2);overflow:hidden;border:1px solid var(--border)}}
+.mr-gfill{{height:100%;width:var(--w);border-radius:999px;transform-origin:left;animation:barx 1.1s calc(var(--i)*70ms) both cubic-bezier(.2,.8,.2,1)}}
+.mr-gfill.eleve{{background:linear-gradient(90deg,#ff3d71,#ff8a3d)}}
+.mr-gfill.moyen{{background:linear-gradient(90deg,#8b5cf6,#6366f1)}}
+.mr-gfill.faible{{background:linear-gradient(90deg,#22d3ee,#38bdf8)}}
+.mr-glevel{{white-space:nowrap;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)!important}}
+.mr-glevel b{{color:var(--text)!important}}
+@keyframes barx{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
+.mr-pill{{display:inline-block;margin-top:.45rem;padding:.2rem .8rem;border-radius:999px;font-size:.78rem;font-weight:700;
+  background:var(--accent-grad);color:#fff!important;letter-spacing:.04em}}
+.mr-step{{display:flex;align-items:center;gap:.8rem;margin:1.4rem 0 .6rem}}
+.mr-step i{{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--accent-grad);color:#fff!important}}
+.mr-step span{{font-family:'Outfit',sans-serif;font-weight:700;font-size:1.2rem}}
+.mr-meter{{height:10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;margin:.4rem 0 1rem}}
+.mr-meter i{{display:block;height:100%;width:var(--w);background:var(--accent-grad);border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1)}}
+@media (max-width:900px){{.mr-grow{{grid-template-columns:100px 1fr}}.mr-glevel{{display:none}}}}
+
 /* ---------- halo qui suit la souris ---------- */
 #mr-glow{{position:fixed;top:0;left:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;z-index:0;
   background:radial-gradient(circle,rgba(255,61,113,.16),rgba(124,58,237,.10) 40%,transparent 68%);transition:transform .12s linear;will-change:transform}}
