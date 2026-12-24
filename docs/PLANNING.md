@@ -13,7 +13,7 @@ Légende : **Fait**, **En cours**, **A faire**.
 | J4 | Deep Learning | Baseline non hybride, modèle embeddings/NCF (Keras), suivi MLflow | **Fait** |
 | J5 | Évaluation | RMSE, MAE, Precision@K, Recall@K, NDCG@K ; comparaison hybride / non hybride ; sauvegarde du modèle | **Fait** |
 | J6 | Ontologie | Protégé : Film, Genre, Utilisateur (et Réalisateur si enrichi), relations, exemples ; peuplement owlready2 | **Fait** |
-| J7 | Explicabilité | Logique floue (intérêt faible / moyen / élevé par genre), règles, générateur d'explications, score hybride | A faire |
+| J7 | Explicabilité | Logique floue (intérêt faible / moyen / élevé par genre), règles, générateur d'explications, score hybride | **Fait** |
 
 ## Semaine 2 : construire l'application
 
@@ -31,6 +31,6 @@ Légende : **Fait**, **En cours**, **A faire**.
 
 - **Réalisateurs :** MovieLens ne contient pas cette information. Enrichir via `links.csv` (identifiants IMDb / TMDb)
   ou renoncer à la relation « réalisé par » et le justifier dans le rapport. A trancher avant J6.
-- **Découpage des données :** aléatoire ou temporel (l'EDA montre une activité répartie sur plusieurs années). A trancher au J3.
+- **Découpage des données :** décidé au J3 : découpage temporel par utilisateur (80 % / 10 % / 10 %), pour éviter de prédire le passé avec le futur.
 - **Volume de données :** le cahier des charges parle de données massives ; le projet utilise MovieLens Latest Small.
   Justification à rédiger dans le rapport (pipeline paramétrable, exécution de démonstration sur un jeu plus grand possible).
