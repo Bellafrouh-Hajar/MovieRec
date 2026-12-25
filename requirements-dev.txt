@@ -1,0 +1,3 @@
+# Tests (utilisé par GitHub Actions) : l'application + pytest
+-r requirements-app.txt
+pytest>=8

@@ -1,0 +1,14 @@
+# Lancer l'application :   docker compose up --build        puis   http://localhost:8501
+# Prérequis : le dossier data/ (notebooks 01 à 03 + `python -m ml.precompute_scores`).
+services:
+  movierec:
+    build: .
+    image: movierec:latest
+    ports:
+      - "8501:8501"
+    environment:
+      # Clé TMDb facultative : écrire TMDB_API_KEY=... dans un fichier .env (jamais versionné)
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+    volumes:
+      - ./data:/app/data            # données, scores du réseau, profils, cache des affiches
+    restart: unless-stopped

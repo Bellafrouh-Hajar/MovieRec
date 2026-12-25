@@ -1,0 +1,7 @@
+# Dépendances de l'application (sans TensorFlow : les scores du réseau sont pré-calculés)
+streamlit>=1.68
+pandas>=2.2
+numpy>=1.26
+scipy>=1.11
+owlready2>=0.46
+requests>=2.31
