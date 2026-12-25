@@ -1,0 +1,7 @@
+[run]
+source = app, ml
+omit = */__pycache__/*
+
+[report]
+show_missing = True
+skip_empty = True
