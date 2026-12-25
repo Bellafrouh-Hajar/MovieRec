@@ -21,8 +21,10 @@ jobs:
         run: pip install -r requirements-dev.txt
 
       # Les données (data/) ne sont pas sur GitHub : les tests qui en ont besoin sont ignorés (skip).
-      - name: Lancer les tests
-        run: python -m pytest tests -q -rs
+      # Les tests de cas limites (tests/test_edge_cases.py) utilisent un jeu de données fictif : ils tournent ici.
+      # --cov mesure la part du code exécutée par les tests ; le build échoue si elle passe sous 40 %.
+      - name: Lancer les tests et mesurer la couverture
+        run: python -m pytest tests -q -rs --cov --cov-report=term --cov-fail-under=40
 
   docker:
     runs-on: ubuntu-latest
